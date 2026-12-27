@@ -122,6 +122,11 @@ fn main() {
         config
             .define("CMAKE_POLICY_DEFAULT_CMP0091", "NEW")
             .define("CMAKE_MSVC_RUNTIME_LIBRARY", runtime);
+        // CMake's own flags: with the Visual Studio generator cmake-rs replaces them by its
+        // own, which optimize nothing.
+        for (lang, build) in [("C", "RELEASE"), ("CXX", "RELEASE"), ("C", "RELWITHDEBINFO"), ("CXX", "RELWITHDEBINFO")] {
+            config.define(format!("CMAKE_{lang}_FLAGS_{build}"), "/O2 /Ob2 /DNDEBUG");
+        }
     }
     if target.contains("apple") {
         // Build for the macOS version rustc links for (its default is 11.0), not the
