@@ -78,6 +78,10 @@ fn main() {
     let double = env::var_os("CARGO_FEATURE_DOUBLE").is_some();
     println!("cargo:rustc-env=SQUIRREL_SOURCE_HASH={:016x}", source_hash(double));
 
+    // With the compiler at another path than in its cache CMake drops the options passed here
+    let out = PathBuf::from(env::var("OUT_DIR").unwrap());
+    let _ = std::fs::remove_file(out.join("build/CMakeCache.txt"));
+
     let mut config = cmake::Config::new("squirrel");
     // Only the static libraries are linked: skip the shared ones and the `sq`
     // interpreter, and pin the install dir (GNUInstallDirs picks lib64 on some
